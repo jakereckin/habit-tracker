@@ -3,6 +3,9 @@
 A private, Habitify-inspired habit tracker with a daily overview, check-ins,
 progress charts, and Google sign-in.
 
+The app is branded as **FinnHabit** when saved to an iOS Home Screen and uses
+the app icon in `static/`.
+
 ## Run locally
 
 From this directory, create `.streamlit/secrets.toml` and configure the

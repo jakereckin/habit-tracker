@@ -11,9 +11,65 @@ from py.auth import require_user
 
 
 st.set_page_config(
-    page_title="Habit Tracker",
-    page_icon=":material/check_circle:",
+    page_title="FinnHabit",
+    page_icon=os.path.join(APP_ROOT, "static", "finnhabit-icon-512.png"),
     layout="wide",
+)
+
+st.html(
+    """
+    <script>
+    (() => {
+      const title = "FinnHabit";
+      const assetRoot = "/app/static/";
+      document.title = title;
+
+      const setLink = (id, rel, href, type) => {
+        let link = document.getElementById(id);
+        if (!link) {
+          link = document.createElement("link");
+          link.id = id;
+          document.head.appendChild(link);
+        }
+        link.rel = rel;
+        link.href = href;
+        if (type) link.type = type;
+      };
+      const setMeta = (name, content) => {
+        let meta = document.querySelector(`meta[name="${name}"]`);
+        if (!meta) {
+          meta = document.createElement("meta");
+          meta.name = name;
+          document.head.appendChild(meta);
+        }
+        meta.content = content;
+      };
+
+      setLink(
+        "finnhabit-apple-touch-icon",
+        "apple-touch-icon",
+        `${assetRoot}finnhabit-icon-180.png`,
+        "image/png"
+      );
+      setLink(
+        "finnhabit-favicon",
+        "icon",
+        `${assetRoot}finnhabit-icon-192.png`,
+        "image/png"
+      );
+      setLink(
+        "finnhabit-manifest",
+        "manifest",
+        `${assetRoot}site.webmanifest`,
+        "application/manifest+json"
+      );
+      setMeta("apple-mobile-web-app-title", title);
+      setMeta("mobile-web-app-capable", "yes");
+      setMeta("theme-color", "#0D1E37");
+    })();
+    </script>
+    """,
+    unsafe_allow_javascript=True,
 )
 
 user = getattr(st, "user", None)

@@ -8,3 +8,6 @@ font = "sans-serif"
 baseRadius = "large"
 buttonRadius = "large"
 showWidgetBorder = true
+
+[server]
+enableStaticServing = true
