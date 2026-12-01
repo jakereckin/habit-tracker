@@ -22,6 +22,7 @@ st.html(
     (() => {
       const title = "FinnHabit";
       const assetRoot = "/app/static/";
+      const iconVersion = "2";
       document.title = title;
 
       const setLink = (id, rel, href, type) => {
@@ -48,19 +49,19 @@ st.html(
       setLink(
         "finnhabit-apple-touch-icon",
         "apple-touch-icon",
-        `${assetRoot}finnhabit-icon-180.png`,
+        `${assetRoot}finnhabit-icon-180.png?v=${iconVersion}`,
         "image/png"
       );
       setLink(
         "finnhabit-favicon",
         "icon",
-        `${assetRoot}finnhabit-icon-192.png`,
+        `${assetRoot}finnhabit-icon-192.png?v=${iconVersion}`,
         "image/png"
       );
       setLink(
         "finnhabit-manifest",
         "manifest",
-        `${assetRoot}site.webmanifest`,
+        `${assetRoot}site.webmanifest?v=${iconVersion}`,
         "application/manifest+json"
       );
       setMeta("apple-mobile-web-app-title", title);
