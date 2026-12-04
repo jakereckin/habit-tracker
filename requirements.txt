@@ -13,3 +13,4 @@ streamlit_plotly_events==0.0.6
 networkx==3.6.1
 ipywidgets==8.1.1
 google-genai
+turso_serverless
