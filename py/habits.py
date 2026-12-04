@@ -29,25 +29,31 @@ def ensure_user(email: str) -> None:
 
 
 def get_habits(email: str):
+    url, token = get_db_connection()
     return data_source.run_query(
         sql=sql.get_habits(),
-        connection=get_db_connection(),
+        url=url,
+        token=token,
         params=[email],
     )
 
 
 def get_tracking(email: str):
+    url, token = get_db_connection()
     return data_source.run_query(
         sql=sql.get_tracking(),
-        connection=get_db_connection(),
+        url=url,
+        token=token,
         params=[email],
     )
 
 
 def get_skip_days(email: str):
+    url, token = get_db_connection()
     return data_source.run_query(
         sql=sql.get_skip_days(),
-        connection=get_db_connection(),
+        url=url,
+        token=token,
         params=[email],
     )
 
