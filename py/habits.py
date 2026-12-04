@@ -1,27 +1,28 @@
 import datetime as dt
 from typing import Optional
 
-import sqlitecloud
+import turso_serverless
 import streamlit as st
 
 from py import data_source, sql
 from py.habit_logic import local_now
 
 
-def get_db_connection() -> str:
-    connection = st.secrets.get("habits_connection", {}).get("DB_CONNECTION")
-    if not connection:
+def get_db_connection() -> tuple[str, str]:
+    token = st.secrets.get("habits_connection", {}).get("DB_TOKEN")
+    url = st.secrets.get("habits_connection", {}).get("DB_URL")
+    if not url:
         st.error(
             "The database is not configured. Add "
             "[habits_connection].DB_CONNECTION to .streamlit/secrets.toml."
         )
         st.stop()
-    return connection
+    return url, token
 
 
 def ensure_user(email: str) -> None:
-    connection = get_db_connection()
-    with sqlitecloud.connect(connection) as conn:
+    url, token = get_db_connection()
+    with turso_serverless.connect(url, auth_token=token) as conn:
         conn.execute(sql.ensure_user(), (email, email))
         conn.execute(sql.clear_legacy_password(), (email,))
         conn.commit()
@@ -98,7 +99,8 @@ def create_habit(
         normalized_period_target,
     ) = _normalize_cadence(frequency, scheduled_days, period_target)
 
-    with sqlitecloud.connect(get_db_connection()) as conn:
+    url, token = get_db_connection()
+    with turso_serverless.connect(url, auth_token=token) as conn:
         conn.execute(
             sql=sql.insert_habits(),
             parameters=(
@@ -119,7 +121,8 @@ def create_habit(
 
 
 def set_habit_active(email: str, habit_name: str, active: bool) -> None:
-    with sqlitecloud.connect(get_db_connection()) as conn:
+    url, token = get_db_connection()
+    with turso_serverless.connect(url, auth_token=token) as conn:
         conn.execute(
             sql=sql.set_habit_active(),
             parameters=("Y" if active else "N", email, habit_name),
@@ -139,7 +142,8 @@ def update_habit_cadence(
         scheduled_days,
         period_target,
     )
-    with sqlitecloud.connect(get_db_connection()) as conn:
+    url, token = get_db_connection()
+    with turso_serverless.connect(url, auth_token=token) as conn:
         conn.execute(
             sql.update_habit_cadence(),
             (*cadence, email, habit_name),
@@ -151,7 +155,8 @@ def set_habit_skipped(
     email: str, habit_name: str, target_date: dt.date, skipped: bool
 ) -> None:
     date_value = target_date.strftime("%m/%d/%Y")
-    with sqlitecloud.connect(get_db_connection()) as conn:
+    url, token = get_db_connection()
+    with turso_serverless.connect(url, auth_token=token) as conn:
         if skipped:
             conn.execute(
                 sql.insert_skip_day(),
@@ -175,9 +180,9 @@ def set_habit_skipped(
 def set_habit_completion(
     email: str, habit_name: str, target_date: dt.date, completed: bool
 ) -> None:
-    connection = get_db_connection()
+    url, token = get_db_connection()
     date_value = target_date.strftime("%m/%d/%Y")
-    with sqlitecloud.connect(connection) as conn:
+    with turso_serverless.connect(url, auth_token=token) as conn:
         if completed:
             now = local_now().strftime("%H:%M")
             conn.execute(
@@ -212,7 +217,8 @@ def save_daily_goal(
 
     date_value = target_date.strftime("%m/%d/%Y")
     now = local_now().strftime("%H:%M")
-    with sqlitecloud.connect(get_db_connection()) as conn:
+    url, token = get_db_connection()
+    with turso_serverless.connect(url, auth_token=token) as conn:
         conn.execute(
             sql.update_daily_goal(),
             (daily_goal, email, habit_name, date_value),
@@ -247,7 +253,8 @@ def add_numeric_progress(
 
     date_value = target_date.strftime("%m/%d/%Y")
     now = local_now().strftime("%H:%M")
-    with sqlitecloud.connect(get_db_connection()) as conn:
+    url, token = get_db_connection()
+    with turso_serverless.connect(url, auth_token=token) as conn:
         conn.execute(
             sql.add_numeric_progress(),
             (amount, daily_goal, now, email, habit_name, date_value),
